@@ -827,16 +827,10 @@ class CombiCard extends LitElement {
 		let tijd = []
 		let rain = [];
 
-		data.precip.forEach(function (item, index) {
-			rain.push(parseFloat(Math.pow(10, (item - 109) / 32)).toFixed(2));
-		});
-
-
-		data.precip.forEach(function (item, index) {
-			let nieuweWaarde = index * data.delta
-			let nieuweTimestamp = data.start + nieuweWaarde
+		data.data.forEach(function (item, index) {
+			rain.push(item.precipitationrate);
 			let d = new Date(0); // The 0 there is the key, which sets the date to the epoch
-			d.setUTCSeconds(nieuweTimestamp);
+			d.setUTCSeconds(item.timestamp);
 			tijd.push(addZero(d.getHours()) + ":" + addZero(d.getMinutes()));
 		});
 
