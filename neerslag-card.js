@@ -867,15 +867,38 @@ class CombiCard extends LitElement {
 }
 
 // customElements.define("combi-card-editor", CombiCardEditor);
-customElements.define('neerslag-card', CombiCard);
+
+const CARD_TAG = 'neerslag-card';
+
+// The integration injects this script through add_extra_js_url(), so it runs during
+// frontend bootstrap, racing Home Assistant's app.*.js. That bundle swaps
+// window.customElements for a scoped registry, so defining the card too early lands it
+// in the native registry, where Lovelace's customElements.get() never finds it and the
+// card renders as "Custom element doesn't exist: neerslag-card." Waiting for the load
+// event registers against the registry Lovelace actually queries; the get() guard makes
+// loading this script twice a no-op instead of an "already been used" throw.
+function registerNeerslagCard() {
+	if (customElements.get(CARD_TAG)) {
+		return;
+	}
+	customElements.define(CARD_TAG, CombiCard);
+}
+
+if (document.readyState === 'complete') {
+	registerNeerslagCard();
+} else {
+	window.addEventListener('load', registerNeerslagCard, { once: true });
+}
 
 window.customCards = window.customCards || [];
-window.customCards.push({
-	type: "neerslag-card", //name of the card
-	name: "Neerslag Card",
-	preview: true, // Optional - defaults to false
-	description: "Display rain forecast using BuienAlarm and/or BuienRadar data." // Optional
-});
+if (!window.customCards.some((card) => card.type === CARD_TAG)) {
+	window.customCards.push({
+		type: CARD_TAG, //name of the card
+		name: "Neerslag Card",
+		preview: true, // Optional - defaults to false
+		description: "Display rain forecast using BuienAlarm and/or BuienRadar data." // Optional
+	});
+}
 
 console.info(
 	`%c NEERSLAG-CARD %c 2024.05.05.0`,
